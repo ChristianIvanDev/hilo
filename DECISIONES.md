@@ -12,6 +12,8 @@ Cada regla mira una forma conocida de fallar y dice cuánto costó. Van primero 
 
 ## Lo normal es la mediana
 
+Se busca un culpable cuando la petición tarda al menos el doble de lo normal y 20 ms más. Sin peticiones sanas para comparar, desde 200 ms.
+
 Un promedio se mueve con una sola petición lenta. La primera de cada servicio suele serlo, porque abre conexiones. Lo normal se compara por tipo de tramo: así se nota si cambió el inventario, aunque el banco siempre tarde más.
 
 ## Los relojes

@@ -35,6 +35,9 @@ jobs:
       - run: python ejemplo/grabar.py "$RUNNER_TEMP/casos"
       - run: go test -count=1 ./ejemplo
         env: { HILO_CASOS: '${{ runner.temp }}/casos' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: casos, path: '${{ runner.temp }}/casos' }
 
   pagina:
     runs-on: ubuntu-latest

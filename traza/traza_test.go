@@ -211,6 +211,7 @@ func TestLoNormalCambiaElVeredicto(tt *testing.T) {
 	normal := Aprender([]*Traza{hacer(100, 4), hacer(101, 5), hacer(99, 6)})
 	igual(tt, "normal", *normal, Normal{Total: 105e6, Propio: map[string]int64{"tienda · pedido": 0, "banco · cargo": 100e6, "inventario · apartar": 5e6}})
 	igual(tt, "igual que siempre", len(hacer(110, 90).Buscar(nil, normal)), 0)
+	igual(tt, "más del doble ya se explica", len(hacer(110, 150).Buscar(nil, normal)), 1)
 	// El banco sigue siendo el más lento, pero lo que cambió fue el inventario.
 	h := hacer(180, 160).Buscar(nil, normal)
 	igual(tt, "culpable", reglas(h), []string{"trabajo-lento inventario"})

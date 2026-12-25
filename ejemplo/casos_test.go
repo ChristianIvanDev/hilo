@@ -1,6 +1,7 @@
 package ejemplo
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -38,13 +39,15 @@ func TestEncuentraAlCulpable(t *testing.T) {
 		"hilo-roto":      {"hilo-roto", "tienda"},
 	} {
 		var raras []traza.Hallazgo
+		var tiempos []string
 		for _, a := range traza.Analizar(leer(t, caso), leer(t, "sanas")) {
+			tiempos = append(tiempos, fmt.Sprintf("%d ms, normal %d ms", a.Total/1e6, a.Normal/1e6))
 			if len(a.Hallazgos) > 0 {
 				raras = append(raras, a.Hallazgos[0])
 			}
 		}
 		if len(raras) != 1 || raras[0].Regla != quiero[0] || raras[0].Servicio != quiero[1] {
-			t.Errorf("%s: %+v", caso, raras)
+			t.Errorf("%s (%v): %+v", caso, tiempos, raras)
 		}
 	}
 }

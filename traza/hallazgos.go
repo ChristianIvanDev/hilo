@@ -79,7 +79,7 @@ func (z *Traza) Buscar(todas []*Traza, normal *Normal) []Hallazgo {
 	total := z.raiz.Dura()
 	lenta := total >= Lento
 	if normal != nil {
-		lenta = total >= 3*normal.Total && total-normal.Total >= int64(20*time.Millisecond)
+		lenta = total >= 2*normal.Total && total-normal.Total >= int64(20*time.Millisecond)
 	}
 	explicados := map[*Tramo]bool{}
 	if lenta {
