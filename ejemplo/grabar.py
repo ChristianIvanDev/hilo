@@ -5,6 +5,7 @@ Uso: python ejemplo/grabar.py <carpeta>
 
 import json
 import os
+import random
 import shutil
 import socket
 import subprocess
@@ -21,10 +22,19 @@ SANAS = 20
 FALLAS = ["consulta-lenta", "una-por-una", "reintentos", "pocos-lugares", "banco-caido", "aviso-perdido", "hilo-roto"]
 
 
-def puerto_libre() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
+def puertos_libres(nombres: list[str]) -> dict[str, int]:
+    """Puertos distintos entre sí y fuera del rango que el sistema reparte a las conexiones que salen."""
+    libres: list[int] = []
+    for puerto in random.sample(range(20_000, 32_000), 500):
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", puerto))
+            except OSError:
+                continue
+        libres.append(puerto)
+        if len(libres) == len(nombres):
+            return dict(zip(nombres, libres, strict=True))
+    raise SystemExit("no hay puertos libres")
 
 
 def pedir(url: str, cuerpo: dict[str, object] | None = None, falla: str = "") -> tuple[int, dict[str, object]]:
@@ -44,7 +54,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         temporal = Path(t)
         subprocess.run(["go", "build", "-o", str(temporal) + os.sep, "./cmd/hilo", "./ejemplo/tienda"], cwd=RAIZ, check=True)
-        puertos = {n: puerto_libre() for n in ("hilo", "tienda", "pagos", "banco", "inventario", "avisos")}
+        puertos = puertos_libres(["hilo", "tienda", "pagos", "banco", "inventario", "avisos"])
         url = {n: f"http://127.0.0.1:{p}" for n, p in puertos.items()}
         ambiente = {
             **os.environ,
@@ -68,6 +78,8 @@ def main() -> None:
                 levantar(sys.executable, str(RAIZ / "ejemplo/almacen.py"), n, str(puertos[n]))
             for n in ("tienda", "pagos", "banco", "inventario", "avisos"):
                 for _ in range(200):
+                    if muertos := [str(p.args) for p in procesos if p.poll() is not None]:
+                        raise SystemExit(f"se cerró al arrancar: {muertos}")
                     try:
                         pedir(url[n] + "/salud")
                         break
