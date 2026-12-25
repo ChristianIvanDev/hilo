@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+node_modules/
+dist/
+bin/
+test-results/
+*.tsbuildinfo
+.ruff_cache/
+web/src/hilo.wasm
+web/src/wasm_exec.js
+.datos/

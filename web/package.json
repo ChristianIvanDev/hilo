@@ -1,0 +1,26 @@
+{
+  "name": "hilo-pagina",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "wasm": "node scripts/wasm.mjs",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && tsc && vite build",
+    "test": "vitest run",
+    "pagina": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.2.0",
+    "@fontsource-variable/gabarito": "^5.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "http-server": "^14.1.1",
+    "typescript": "5.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

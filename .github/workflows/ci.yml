@@ -1,0 +1,65 @@
+name: CI y despliegue
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: test -z "$(gofmt -l .)" && go vet ./... && GOOS=js GOARCH=wasm go vet ./cmd/navegador
+      - run: go test -race ./...
+      - run: go test -run xxx -fuzz FuzzLeer -fuzztime 30s ./traza
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  servicios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - run: pip install -r ejemplo/requirements.txt ruff mypy pip-audit
+      - run: ruff check ejemplo && ruff format --check ejemplo && mypy --strict ejemplo --explicit-package-bases && pip-audit -r ejemplo/requirements.txt
+      - run: python ejemplo/grabar.py "$RUNNER_TEMP/casos"
+      - run: go test -count=1 ./ejemplo
+        env: { HILO_CASOS: '${{ runner.temp }}/casos' }
+
+  pagina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm run build && npm test
+      - run: npx playwright install --with-deps chromium firefox webkit && npm run pagina
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push'
+        with: { path: web/dist }
+
+  publicar:
+    if: github.event_name == 'push'
+    needs: [go, servicios, pagina]
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.sitio.outputs.page_url }}' }
+    steps:
+      - id: sitio
+        uses: actions/deploy-pages@v4

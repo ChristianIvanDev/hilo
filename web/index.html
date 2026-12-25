@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hilo: encuentra qué servicio hizo lenta una petición</title>
+    <meta name="description" content="Siete compras reales que salieron mal en una tienda de cinco servicios. Señala al culpable, o abre tus propias trazas de OpenTelemetry." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://christianivandev.github.io/hilo/" />
+    <meta property="og:title" content="Hilo: encuentra qué servicio hizo lenta una petición" />
+    <meta property="og:description" content="Siete compras que salieron mal en una tienda de cinco servicios. Señala al culpable." />
+    <meta property="og:image" content="https://christianivandev.github.io/hilo/og.png" />
+    <meta property="og:locale" content="es_MX" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="portada">
+      <p class="marca"><img src="./favicon.svg" alt="" width="40" height="40" /> Hilo</p>
+      <h1>Una compra tardó de más. ¿Quién tuvo la culpa?</h1>
+      <p class="entrada">Comprar en esta tienda pasa por cinco servicios. Levanté los cinco, provoqué siete fallas y grabé con OpenTelemetry lo que pasó. Encuentra al culpable; Hilo te dice si acertaste.</p>
+    </header>
+    <main>
+      <section aria-labelledby="t-casos">
+        <h2 id="t-casos">Escoge una compra</h2>
+        <div id="casos"></div>
+        <div id="vista"></div>
+      </section>
+      <section aria-labelledby="t-propio" class="propio">
+        <h2 id="t-propio">Abre tus propias trazas</h2>
+        <p>Acepta lo que exportan OpenTelemetry, Tempo y Jaeger en JSON. El archivo no sale de tu navegador.</p>
+        <label class="soltar" id="soltar">
+          <input type="file" id="archivo" accept=".json,.jsonl,.ndjson,application/json" />
+          <span><strong>Escoge un archivo</strong> o suéltalo aquí. Hasta 20 MB.</span>
+        </label>
+        <div id="propias"></div>
+      </section>
+      <section aria-labelledby="t-usar">
+        <h2 id="t-usar">Úsalo con tus servicios</h2>
+        <p>Hilo también es un programa. Recibe las trazas mientras corren tus servicios y escribe en la terminal qué tuvo cada petición lenta o con error.</p>
+        <pre tabindex="0" aria-label="Comandos para instalarlo y recibir trazas"><code>go install github.com/ChristianIvanDev/hilo/cmd/hilo@latest
+hilo recibir
+
+# en tus servicios
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf</code></pre>
+        <h3>Cómo decide</h3>
+        <p>Recorre la petición del final al principio. En cada momento busca a quién estaba esperando y le apunta ese tiempo solo a ese. Así las partes suman exactamente lo que tardó la petición, aunque haya trabajo en paralelo. Después compara cada parte con lo que tarda en una petición normal.</p>
+      </section>
+    </main>
+    <footer>
+      <p>Hecho por <a href="https://christianivandev.github.io/">Christian Ivan Espinoza Gaytan</a>. <a href="https://github.com/ChristianIvanDev/hilo">Código en GitHub</a>, licencia MIT. <button type="button" class="enlace-descargo" id="ver-descargo">Descargo de responsabilidad</button></p>
+    </footer>
+    <noscript>Hilo analiza las trazas en tu navegador y necesita JavaScript.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
